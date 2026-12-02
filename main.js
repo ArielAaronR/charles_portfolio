@@ -51,8 +51,16 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N = projs.length;
   const parts = projs.map((p) => ({ p, panes: p.querySelectorAll('.tear__pane'), halves: p.querySelectorAll('.tear__half') }));
   let ticking = false;
+  const phone = matchMedia('(max-width: 720px)'); // phones get a plain stack, no pinned stage
   const update = () => {
     ticking = false;
+    if (phone.matches) {
+      parts.forEach(({ p, panes, halves }) => {
+        ['opacity', 'visibility', 'z-index', 'pointer-events'].forEach((k) => p.style.removeProperty(k)); p.removeAttribute('aria-hidden');
+        [...panes, ...halves].forEach((el) => el.style.removeProperty('transform'));
+      });
+      return;
+    }
     const vh = innerHeight, r = track.getBoundingClientRect();
     if (r.bottom < -vh || r.top > vh * 2) return;
     const prog = Math.min(1, Math.max(0, -r.top / (r.height - vh))) * N; // 0 … N
@@ -77,6 +85,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   projs[0].classList.add('is-first');
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', update);
+  phone.addEventListener('change', update);
   update();
 })();
 
