@@ -1,0 +1,7 @@
+media/raw/
+media/altitude.mov
+deploy/
+.taste-skill/
+.claude/
+.vscode/
+.DS_Store
